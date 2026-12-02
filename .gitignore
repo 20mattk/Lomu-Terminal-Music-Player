@@ -7,5 +7,5 @@ project_notes.*
 *.mp3
 *.flac
 *.wav
-testing.py
+spike.py
 .vscode
