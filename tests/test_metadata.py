@@ -1,7 +1,7 @@
 import pytest
 from pathlib import Path
 from lomu.library import Library, Track
-from .build_audio import build_mp3, build_flac, build_wav, TINY_PNG
+from tests.build_audio import build_mp3, build_flac, build_wav, TINY_PNG
 
 
 # === FIXTURES ============================================================== #
