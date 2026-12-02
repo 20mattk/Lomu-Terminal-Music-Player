@@ -355,7 +355,7 @@ def load_track(file_path: Path | str) -> Track:
     try:
         return extractor.extract_metadata(file_path)
     except MutagenError as error:
-        raise MutagenError(f"Could not read metadata from {file_path}: {error}")
+        raise ValueError(f"Could not read metadata from {file_path}: {error}")
     except OSError as error:
         raise OSError(f"Could not read metadata from {file_path}: {error}")
     except ValueError as error:
