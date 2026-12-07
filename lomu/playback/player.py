@@ -1,24 +1,5 @@
-# TODO
-# vlc callbacks
-# vlc Event/EventType/EventManager vs vlc State
-# https://python-vlc.readthedocs.io/en/latest/api.html
-
-
 import vlc
-from enum import Enum, auto
 from ..library import Track
-
-
-class PlayerState(Enum):
-    """Represents the valid states of the player. Synchronized with VLC."""
-    IDLE = auto()       # vlc.State.NothingSpecial = 0
-    OPENING = auto()    # vlc.State.Opening = 1
-    BUFFERING = auto()  # vlc.State.Buffering = 2
-    PLAYING = auto()    # vlc.State.Playing = 3
-    PAUSED = auto()     # vlc.State.Paused = 4
-    STOPPED = auto()    # vlc.State.Stopped = 5
-    ENDED = auto()      # vlc.State.Ended = 6
-    ERROR = auto()      # vlc.State.Error = 7
 
 
 class Player():
@@ -35,22 +16,22 @@ class Player():
         self._player: vlc.MediaPlayer = self._vlc_instance.media_player_new()
         self._current_media: vlc.Media | None = None
 
-        self._player_state: PlayerState = PlayerState.IDLE
+        self._closed: bool = False
         self._current_track: Track | None = None
         # self._events: EventBus  # to be implemented later
 
     # === properties === #
     @property
     def state(self) -> PlayerState:
-        return self._player_state
+        return self._player.get_state()
 
     @property
     def is_playing(self) -> bool:
-        return self._player_state == PlayerState.PLAYING
+        return self._player.get_state() == vlc.State.Playing
 
     @property
     def is_paused(self) -> bool:
-        return self._player_state == PlayerState.PAUSED
+        return self._player.get_state() == vlc.State.Paused
 
     @property
     def current_track(self) -> Track | None:
@@ -70,28 +51,29 @@ class Player():
 
     # === public methods === #
     def load(self, track: Track) -> None:
-        self._player_state = PlayerState.OPENING
+        media: vlc.Media = self._vlc_instance.media_new(track.file_path)
 
-        try:
-            media: vlc.Media = self._vlc_instance.media_new(track.file_path)
-            self._player.set_media(media)
+        if not media:
+            raise ValueError(f"Media not found at {track.file_path}.")
+            return
 
-            self._current_media = media
-            self._current_track = track
+        self._player.set_media(media)
 
-            self._player_state = PlayerState.IDLE
-        except Exception:
-            self._player_state = PlayerState.ERROR
-            raise
+        self._current_media = media
+        self._current_track = track
         
 
     def play(self) -> None:
-        # vlc: play()
-        pass
+        # needs a callback: audio_set_callbacks(play)
+        if self._current_track is None or self._current_media is None:
+            raise ValueError("No track is currently loaded.")
+        self._player.play()
 
     def pause(self) -> None:
-        # vlc: set_pause(1)
-        pass
+        # needs a callback: audio_set_callbacks()
+        if self._current_track is None or self._currentmedia is None:
+            raise ValueError("No track is currently loaded.")
+        self._player.set_pause(1)
 
     def resume(self) -> None:
         # vlc: set_pause(0)
@@ -114,10 +96,6 @@ class Player():
         pass
 
     # === private methods === #
-    def _set_state(self) -> None:
-        # update internal player state
-        raise NotImplementedError
-
     def _validate_track(self, track: Track) -> bool:
         # validate track instance
         raise NotImplementedError
