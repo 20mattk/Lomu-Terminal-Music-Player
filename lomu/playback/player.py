@@ -25,6 +25,11 @@ class Player():
         """Return the VLC state of the internal MediaPlayer."""
         return self._player.get_state()
 
+    @property
+    def position(self):
+        """Return the position in milliseconds of the current track."""
+        return self._player.get_time()
+
     # === public methods === #
     def load(self, track: Track) -> None:
         """
