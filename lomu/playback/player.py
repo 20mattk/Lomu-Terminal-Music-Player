@@ -1,13 +1,23 @@
 import vlc
 from ..library import Track
+from .events import PlaybackEvent, EventBus
 
 
-class Player():
+class Player:
     """
     The class for controlling the playback of an individual Track object.
     Built on top of Python's VLC library.
     """
-    def __init__(self) -> None:
+
+    _HANDLED_EVENTS = (
+        vlc.EventType.MediaPlayerPlaying,
+        vlc.EventType.MediaPlayerPaused,
+        vlc.EventType.MediaPlayerStopped,
+        vlc.EventType.MediaPlayerEndReached,
+        vlc.EventType.MediaPlayerEncounteredError
+    )
+
+    def __init__(self, event_bus: EventBus) -> None:
         instance = vlc.Instance("--no-video")
         if instance is None:
             raise RuntimeError("Could not initialize VLC.")
@@ -15,19 +25,25 @@ class Player():
         self._vlc_instance: vlc.Instance = instance
         self._player: vlc.MediaPlayer = self._vlc_instance.media_player_new()
 
+        self._event_bus: EventBus = event_bus
+        self._event_manager: vlc.EventManager = self._player.event_manager()
+
         self._open: bool = True
         self._current_track: Track | None = None
-        # self._events: EventBus  # to be implemented later
+
+        self._attach_events()
 
     # === properties === #
     @property
-    def state(self):
+    def state(self) -> vlc.State:
         """Return the VLC state of the internal MediaPlayer."""
+        self._ensure_player_open()
         return self._player.get_state()
 
     @property
-    def position(self):
+    def position(self) -> float:
         """Return the position in milliseconds of the current track."""
+        self._ensure_player_open()
         return self._player.get_time()
 
     # === public methods === #
@@ -46,7 +62,6 @@ class Player():
 
         if not media:
             raise ValueError(f"Media not found at {str(track.file_path)}.")
-            return
 
         self._player.set_media(media)
 
@@ -56,7 +71,6 @@ class Player():
 
     def play(self) -> None:
         """Play the currently loaded Track in VLC."""
-        # needs a callback: audio_set_callbacks(play)
         self._ensure_player_open()
         self._ensure_track_loaded()
         if self._player.get_state() == vlc.State.Ended:
@@ -65,21 +79,18 @@ class Player():
 
     def pause(self) -> None:
         """Pause the currently playing Track in VLC."""
-        # needs a callback: audio_set_callbacks()
         self._ensure_player_open()
         self._ensure_track_loaded()
         self._player.set_pause(1)
 
     def resume(self) -> None:
         """Resume the currently playing Track in VLC."""
-        # needs a callback: audio_set_callbacks()
         self._ensure_player_open()
         self._ensure_track_loaded()
         self._player.set_pause(0)
 
     def stop(self) -> None:
         """Stop the VLC media player instance."""
-        # needs a callback: audio_set_callbacks()
         self._ensure_player_open()
         self._ensure_track_loaded()
         self._player.stop()
@@ -89,6 +100,7 @@ class Player():
         if not self._open:
             return
 
+        self._detach_events()
         self._player.stop()
         self._player.release()
         self._vlc_instance.release()
@@ -131,9 +143,20 @@ class Player():
     def _ensure_track_type(self, track: Track) -> None:
         """Ensure that the Track object is of Track type."""
         if not isinstance(track, Track):
-            raise TypeError(f"{track} is not an instance of Track.")
+            raise FileNotFoundError(f"{track} is not an instance of Track.")
 
-    # _validate_position(): validate seek position
-    # _publish_event(): publish through ?EventBus?
-    # _attach_events(): register vlc event listeners?
-    # _handle_vlc_events(): hanlde events from vlc
+    def _attach_events(self) -> None:
+        for event_type in self._HANDLED_EVENTS:
+            self._event_manager.event_attach(
+                event_type,
+                self._handle_vlc_event
+            )
+
+    def _detach_events(self) -> None:
+        for event_type in self._HANDLED_EVENTS:
+            self._event_manager.event_detach(event_type)
+
+    def _handle_vlc_event(self, event: vlc.Event) -> None:
+        track = self._current_track
+        event_type = vlc.EventType(event.type.value)
+        self._event_bus.publish(PlaybackEvent(event_type, track))
