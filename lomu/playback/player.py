@@ -22,14 +22,17 @@ class Player():
     # === properties === #
     @property
     def state(self):
+        """Return the VLC state of the internal MediaPlayer."""
         return self._player.get_state()
-
-    @property
-    def position(self):
-        return self._player.get_time()
 
     # === public methods === #
     def load(self, track: Track) -> None:
+        """
+        Load a given track into a new VLC media instance and set current track.
+
+        Arguments:
+            track (Track): The Track object to load into VLC.
+        """
         self._ensure_player_open()
         self._ensure_track_type(track)
         self._ensure_track_exists(track)
@@ -47,6 +50,7 @@ class Player():
         self._current_track = track
 
     def play(self) -> None:
+        """Play the currently loaded Track in VLC."""
         # needs a callback: audio_set_callbacks(play)
         self._ensure_player_open()
         self._ensure_track_loaded()
@@ -55,24 +59,28 @@ class Player():
         self._player.play()
 
     def pause(self) -> None:
+        """Pause the currently playing Track in VLC."""
         # needs a callback: audio_set_callbacks()
         self._ensure_player_open()
         self._ensure_track_loaded()
         self._player.set_pause(1)
 
     def resume(self) -> None:
+        """Resume the currently playing Track in VLC."""
         # needs a callback: audio_set_callbacks()
         self._ensure_player_open()
         self._ensure_track_loaded()
         self._player.set_pause(0)
 
     def stop(self) -> None:
+        """Stop the VLC media player instance."""
         # needs a callback: audio_set_callbacks()
         self._ensure_player_open()
         self._ensure_track_loaded()
         self._player.stop()
 
     def close(self) -> None:
+        """Close the entire VLC media player instance and release the track."""
         if not self._open:
             return
 
@@ -84,6 +92,12 @@ class Player():
         self._open = False
 
     def set_volume(self, volume: int) -> None:
+        """
+        Adjust the volume of the VLC player, within the range of 0 to 100.
+
+        Arguments:
+            volume (int): The integer [0-100] to adjust the volume level to.
+        """
         self._ensure_player_open()
 
         if not isinstance(volume, int):
@@ -95,18 +109,22 @@ class Player():
 
     # === private methods === #
     def _ensure_player_open(self) -> None:
+        """Ensure the VLC player protection flag is open to be used."""
         if not self._open:
             raise RuntimeError("The VLC player is closed.")
 
     def _ensure_track_loaded(self) -> None:
+        """Ensure there is a currently-loaded Track object for VLC."""
         if self._current_track is None:
             raise RuntimeError("No Track object is currently loaded into VLC.")
 
     def _ensure_track_exists(self, track: Track) -> None:
+        """Ensure that the Track object exists in storage."""
         if not track.file_path.exists():
             raise RuntimeError(f"The file for {track} does not exist.")
 
     def _ensure_track_type(self, track: Track) -> None:
+        """Ensure that the Track object is of Track type."""
         if not isinstance(track, Track):
             raise TypeError(f"{track} is not an instance of Track.")
 
