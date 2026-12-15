@@ -35,6 +35,12 @@ class Player:
 
     # === properties === #
     @property
+    def current_track(self) -> Track:
+        """Return the current track."""
+        self._ensure_player_open()
+        return self._current_track
+
+    @property
     def state(self) -> vlc.State:
         """Return the VLC state of the internal MediaPlayer."""
         self._ensure_player_open()
@@ -146,6 +152,7 @@ class Player:
             raise FileNotFoundError(f"{track} is not an instance of Track.")
 
     def _attach_events(self) -> None:
+        """Attach chosen handled events to the VLC event manager."""
         for event_type in self._HANDLED_EVENTS:
             self._event_manager.event_attach(
                 event_type,
@@ -153,10 +160,12 @@ class Player:
             )
 
     def _detach_events(self) -> None:
+        """Detach chosen handled events from the VLC event manager."""
         for event_type in self._HANDLED_EVENTS:
             self._event_manager.event_detach(event_type)
 
     def _handle_vlc_event(self, event: vlc.Event) -> None:
+        """Create PlaybackEvent and publish it to the bus."""
         track = self._current_track
         event_type = vlc.EventType(event.type.value)
         self._event_bus.publish(PlaybackEvent(event_type, track))
