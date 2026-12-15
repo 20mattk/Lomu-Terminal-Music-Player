@@ -35,9 +35,7 @@ class EventBus:
     """
     def __init__(self) -> None:
         self._pending: Queue[PlaybackEvent] = Queue()
-        self._subscribers: defaultdict[vlc.EventType, list[Callable]] = (
-            defaultdict(list)
-        )
+        self._subscribers: defaultdict[int, list[Callable]] = defaultdict(list)
 
     def subscribe(self, event_type: vlc.EventType, callback: Callable) -> None:
         """
@@ -50,8 +48,8 @@ class EventBus:
         Returns:
             (None)
         """
-        if callback not in self._subscribers[event_type]:
-            self._subscribers[event_type].append(callback)
+        if callback not in self._subscribers[event_type.value]:
+            self._subscribers[event_type.value].append(callback)
 
     def unsubscribe(
         self,
@@ -65,12 +63,14 @@ class EventBus:
             event_type (vlc.EventType): The type of VLC event to un-listen to.
             callback (Callable): The callback function to stop listening.
         """
-        callbacks: list[Callable] | None = self._subscribers.get(event_type)
+        callbacks: list[Callable] | None = self._subscribers.get(
+            event_type.value
+        )
         if callbacks is None or callback not in callbacks:
             return
         callbacks.remove(callback)
         if not callbacks:
-            del self._subscribers[event_type]
+            del self._subscribers[event_type.value]
 
     def publish(self, event: PlaybackEvent) -> None:
         """
@@ -92,7 +92,7 @@ class EventBus:
             except Empty:
                 break
             to_call: list[Callable] = list(
-                self._subscribers.get(event.event_type, [])
+                self._subscribers.get(event.event_type.value, [])
             )
             for subscriber in to_call:
                 try:
