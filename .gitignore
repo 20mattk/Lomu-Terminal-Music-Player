@@ -9,3 +9,6 @@ project_notes.*
 *.wav
 spike.py
 .vscode
+logs/
+*.log
+*.log.*
