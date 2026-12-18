@@ -116,6 +116,32 @@
 - `assert`
     - Syntax: `assert <any Python statement or code>`
     - If true, nothing happens, if false, raises an `AssertionError`
+### 🧾 Logging
+- I'm supposed to log where an exception is handled, not where it's raised
+- 5 Levels of Logging
+    1. `NOTSET` = `0`
+    1. `DEBUG` = `10`
+    2. `INFO` = `20`
+    3. `WARNING` = `30`
+    4. `ERROR` = `40`
+    5. `CRITICAL` = `50`
+- `basicConfig()`
+    - Used to format the output of a basic logger
+    - Can also use it to configure the logger to write to a `.log` file
+- Logging Levels
+    - The log level set will only show logs at that level or above
+    - Log level of `WARNING` will not show `DEBUG` or `INFO` logs
+- Stack Traces
+    - Provide `exec_info=True` in a logging argument to output the stack trace
+    - Or you can just use `exception()` instead
+- Handlers
+    - Can configure custom loggers to send to different locations by using handlers
+    - Create a base logger via `logging.getLogger(__name__)`
+    - The logging level of the base logger will be the default for its handlers
+    - Create a handler for console output or file writing
+    - Can specify custom logging levels for each handler
+    - Then add the handler to the already-created base logger
+    - You'll log with the base logger, and it'll hand off messages to its attached handlers
 ### 🧶 Threading
 - Concurrency
     - Altering/swapping CPU core access between many different processes at incredibly high speeds
