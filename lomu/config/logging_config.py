@@ -4,7 +4,7 @@ from lomu.config.settings_config import LOG_DIR, LOG_FILE
 
 
 LOG_FORMAT: str = (
-    "%(asctime)s.%(msec)03d "
+    "%(asctime)s.%(msecs)03d "
     "(level=%(levelname)s) "
     "(module=%(module)s) "
     "%(message)s"
@@ -19,7 +19,7 @@ def setup_logging() -> None:
         return
 
     logger.setLevel(logging.DEBUG)
-    logger.propogate = False
+    logger.propagate = False
 
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     file_handler = RotatingFileHandler(LOG_FILE, backupCount=2, delay=True)
