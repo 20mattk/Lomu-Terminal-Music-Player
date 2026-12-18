@@ -35,7 +35,7 @@ class Player:
 
     # === properties === #
     @property
-    def current_track(self) -> Track:
+    def current_track(self) -> Track | None:
         """Return the current track."""
         self._ensure_player_open()
         return self._current_track
